@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Tempo, ton assistant personnel pour organiser ta journée.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <title>Tempo — Organise ta journée</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">T</span><div><b>TEMPO</b><small>Ta journée, en mouvement.</small></div></div>
+      <div class="top-actions"><span id="todayDate" class="date-label"></span><button class="icon-btn" id="settingsBtn" aria-label="Paramètres">⚙</button></div>
+    </header>
+
+    <main>
+      <section id="view-today" class="view active">
+        <div class="hero panel">
+          <div class="hero-top"><span class="eyebrow">IL EST ACTUELLEMENT</span><span class="live-dot">EN DIRECT</span></div>
+          <div id="clock" class="clock">--:--<span>:--</span></div>
+          <div id="currentActivity" class="current-activity">Aucune activité en cours</div>
+          <div class="hero-bottom">
+            <div><small>PROCHAINE ACTIVITÉ</small><b id="nextActivity">À définir</b></div>
+            <div class="countdown" id="countdown">--:--:--</div>
+          </div>
+        </div>
+
+        <div class="grid-two stats-grid">
+          <div class="panel stat"><span class="stat-icon">◉</span><small>SCORE DU JOUR</small><strong id="todayScore">0<span>/100</span></strong><div class="progress"><i id="scoreBar"></i></div></div>
+          <div class="panel stat"><span class="stat-icon">◷</span><small>TEMPS DE TRAVAIL</small><strong id="workTime">0<span> min</span></strong><small id="workTarget">Chronométré aujourd'hui</small></div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">TON PROGRAMME</span><h2>Aujourd'hui</h2></div><button class="text-btn" data-go="planning">Tout voir →</button></div>
+        <div id="todayTimeline" class="timeline"></div>
+
+        <div class="section-heading"><div><span class="eyebrow">PETITES ACTIONS, GRANDES HABITUDES</span><h2>Habitudes du jour</h2></div><button class="text-btn" data-go="bilan">Bilan →</button></div>
+        <div id="todayHabits" class="habit-list panel"></div>
+      </section>
+
+      <section id="view-planning" class="view">
+        <div class="page-heading"><span class="eyebrow">STRUCTURE TA JOURNÉE</span><h1>Planning</h1><p>Un modèle hebdomadaire que tu peux adapter à chaque jour.</p></div>
+        <div class="toolbar"><select id="dayFilter" aria-label="Jour"></select><button class="primary-btn" id="addActivityBtn">＋ Activité</button></div>
+        <div id="planningList" class="timeline"></div>
+      </section>
+
+      <section id="view-projects" class="view">
+        <div class="page-heading"><span class="eyebrow">AVANCER AVEC INTENTION</span><h1>Projets</h1><p>Transforme tes objectifs en étapes mesurables.</p></div>
+        <button class="primary-btn full" id="addProjectBtn">＋ Nouveau projet</button>
+        <div id="projectsList" class="cards-list"></div>
+      </section>
+
+      <section id="view-learning" class="view">
+        <div class="page-heading"><span class="eyebrow">APPRENDRE CHAQUE JOUR</span><h1>Apprentissage</h1><p>Active tes parcours et réserve-leur une place dans ton planning.</p></div>
+        <div id="learningList" class="cards-list"></div>
+      </section>
+
+      <section id="view-bilan" class="view">
+        <div class="page-heading"><span class="eyebrow">MESURER POUR PROGRESSER</span><h1>Bilan</h1><p>Ton évolution, sans jugement : observe et ajuste.</p></div>
+        <div class="panel score-panel"><small>SCORE DU JOUR</small><strong id="bilanScore">0/100</strong><div class="progress"><i id="bilanScoreBar"></i></div><p id="scoreExplanation">Ton score apparaîtra au fil de tes journées.</p></div>
+        <div class="panel"><div class="section-heading compact"><h2>Historique des scores</h2><small>7 derniers jours</small></div><div id="scoreChart" class="chart"></div></div>
+        <div class="panel"><div class="section-heading compact"><h2>Habitudes</h2><button class="text-btn" id="addHabitBtn">＋ Ajouter</button></div><div id="habitManager"></div></div>
+        <div class="panel"><div class="section-heading compact"><h2>Les quatre piliers</h2></div><div class="pillars">
+          <div><span>01</span><b>Cours & révisions</b></div><div><span>02</span><b>Informatique & formation perso</b></div><div><span>03</span><b>Anglais</b></div><div><span>04</span><b>Sport</b></div>
+        </div></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-view="today"><span>⌂</span><small>Aujourd'hui</small></button>
+      <button class="nav-item" data-view="planning"><span>▦</span><small>Planning</small></button>
+      <button class="nav-item" data-view="projects"><span>◇</span><small>Projets</small></button>
+      <button class="nav-item" data-view="learning"><span>◎</span><small>Apprendre</small></button>
+      <button class="nav-item" data-view="bilan"><span>⌁</span><small>Bilan</small></button>
+    </nav>
+  </div>
+
+  <dialog id="activityDialog" class="modal">
+    <form id="activityForm" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">TON EMPLOI DU TEMPS</span><h2 id="activityDialogTitle">Nouvelle activité</h2></div><button type="button" class="icon-btn close-dialog">✕</button></div>
+      <input type="hidden" id="activityId">
+      <label>Nom de l'activité<input id="activityName" required placeholder="Ex. Révision de biologie"></label>
+      <div class="form-row"><label>Début<input id="activityStart" type="time" required value="08:00"></label><label>Fin<input id="activityEnd" type="time" required value="09:00"></label></div>
+      <div class="form-row"><label>Jour<select id="activityDay"></select></label><label>Catégorie<select id="activityCategory"><option>Cours & révisions</option><option>Informatique</option><option>Anglais</option><option>Sport</option><option>Formation</option><option>Personnel</option><option>Repos</option></select></label></div>
+      <label>Statut<select id="activityStatus"><option value="planned">À faire</option><option value="done">Fait</option><option value="missed">Manqué</option><option value="doing">En cours</option></select></label>
+      <div class="toggle-row"><div><b>Minuteur automatique</b><small>Démarre à l'heure prévue (dans l'application).</small></div><input id="activityTimer" type="checkbox" checked></div>
+      <div class="toggle-row"><div><b>Rappel 10 min avant</b><small>Notification et alarme Android si configurées.</small></div><input id="activityReminder" type="checkbox" checked></div>
+      <button class="primary-btn full" type="submit">Enregistrer l'activité</button>
+      <button class="danger-btn full" type="button" id="deleteActivityBtn" hidden>Supprimer</button>
+    </form>
+  </dialog>
+
+  <dialog id="projectDialog" class="modal">
+    <form id="projectForm" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">OBJECTIF</span><h2>Nouveau projet</h2></div><button type="button" class="icon-btn close-dialog">✕</button></div>
+      <input type="hidden" id="projectId">
+      <label>Nom<input id="projectName" required placeholder="Ex. Maîtriser Excel"></label>
+      <label>Échéance<input id="projectDeadline" type="date"></label>
+      <label>Statut<select id="projectStatus"><option>En cours</option><option>À venir</option><option>En pause</option><option>Terminé</option></select></label>
+      <label>Progression <output id="projectProgressValue">0 %</output><input id="projectProgress" type="range" min="0" max="100" value="0"></label>
+      <button class="primary-btn full" type="submit">Enregistrer le projet</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <form id="settingsForm" method="dialog">
+      <div class="modal-head"><div><span class="eyebrow">PERSONNALISATION</span><h2>Paramètres</h2></div><button type="button" class="icon-btn close-dialog">✕</button></div>
+      <label>Heure de réveil<input id="wakeTime" type="time" value="06:00"></label>
+      <label>Heure du bilan du soir<input id="eveningTime" type="time" value="21:00"></label>
+      <div class="toggle-row"><div><b>Alarmes et rappels</b><small>Notifications locales dans la PWA, alarmes système sur Android compatible.</small></div><input id="remindersEnabled" type="checkbox" checked></div>
+      <div class="toggle-row"><div><b>Synchroniser avec l'agenda Android</b><small>Ajoute les événements dans un calendrier accessible.</small></div><input id="calendarEnabled" type="checkbox"></div>
+      <div class="form-row"><label>Poids ponctualité (%)<input id="weightTime" type="number" min="0" max="100" value="40"></label><label>Poids travail (%)<input id="weightWork" type="number" min="0" max="100" value="30"></label></div>
+      <div class="form-row"><label>Poids habitudes (%)<input id="weightHabits" type="number" min="0" max="100" value="20"></label><label>Poids projets (%)<input id="weightProjects" type="number" min="0" max="100" value="10"></label></div>
+      <button class="primary-btn full" type="submit">Enregistrer</button>
+      <button type="button" class="secondary-btn full" id="nativePermissionsBtn">Activer les permissions Android</button>
+      <p class="fine-print">Les poids doivent totaliser 100 %. Les fonctions natives sont disponibles après compilation et installation de la version Android.</p>
+    </form>
+  </dialog>
+
+  <dialog id="timerDialog" class="modal timer-modal">
+    <div class="modal-head"><div><span class="eyebrow">MINUTEUR D'ACTIVITÉ</span><h2 id="timerTitle">Session en cours</h2></div><button type="button" class="icon-btn close-dialog">✕</button></div>
+    <div id="timerDisplay" class="timer-display">00:00:00</div>
+    <div class="timer-actions"><button class="secondary-btn" id="pauseTimer">Pause</button><button class="primary-btn" id="resumeTimer">Reprendre</button><button class="secondary-btn" id="plusFive">+5 min</button></div>
+    <button class="danger-btn full" id="stopTimer">Terminer la session</button>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
