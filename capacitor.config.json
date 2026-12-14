@@ -1,0 +1,6 @@
+{
+  "appId": "com.tempo.organiseur",
+  "appName": "Tempo",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
