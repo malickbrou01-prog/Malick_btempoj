@@ -5,17 +5,34 @@ const Native = registerPlugin('TempoNative');
 const $ = id => document.getElementById(id);
 const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
 const todayKey = () => new Date().toISOString().slice(0,10);
+const seedActivities = () => {
+  const list=[];
+  const add=(day,name,start,end,category)=>list.push({id:`s${day}-${start.replace(':','')}`,name,start,end,day,category,status:'planned',timer:false,reminder:true});
+  for(let d=1;d<=6;d++){
+    add(d,'Réveil','04:30','05:00','Personnel');
+    add(d,'Prière','05:00','06:00','Personnel');
+    add(d,'Messe','06:30','07:10','Personnel');
+    add(d,'Cours (matin)','07:45','12:00','Cours & révisions');
+    add(d,'Cours (après-midi)','15:00','18:00','Cours & révisions');
+    add(d,'Coucher','23:30','23:45','Repos');
+  }
+  for(const d of [1,4]) add(d,'Prière du soir','22:00','23:00','Personnel');
+  add(0,'Réveil et toilette','06:00','07:30','Personnel');
+  add(0,'Départ pour Yaouré','07:30','08:00','Personnel');
+  add(0,'Coucher','23:30','23:45','Repos');
+  return list;
+};
 const defaultData = () => ({
-  activities: [],
+  activities: seedActivities(),
   projects: [],
   learning: [
-    {id:'en',name:'Anglais',active:false,progress:0,category:'Anglais'},
-    {id:'html',name:'HTML / CSS / JavaScript',active:false,progress:0,category:'Informatique'},
-    {id:'premiere',name:'Adobe Premiere Pro',active:false,progress:0,category:'Informatique'},
-    {id:'trading',name:'Trading',active:false,progress:0,category:'Formation'}
+    {id:'en',name:'Anglais',active:true,progress:0,category:'Anglais'},
+    {id:'html',name:'HTML / CSS / JavaScript',active:true,progress:0,category:'Informatique'},
+    {id:'premiere',name:'Adobe Premiere Pro',active:true,progress:0,category:'Informatique'},
+    {id:'trading',name:'Trading',active:true,progress:0,category:'Formation'}
   ],
   habits: [{id:'h1',name:'Lecture / apprentissage',checks:{}},{id:'h2',name:'Sport ou mouvement',checks:{}},{id:'h3',name:'Prière / temps personnel',checks:{}}],
-  settings:{wake:'06:00',evening:'21:00',reminders:true,calendar:false,weights:[40,30,20,10]},
+  settings:{wake:'04:30',evening:'21:00',reminders:true,calendar:false,weights:[40,30,20,10]},
   sessions:[], scores:{}
 });
 let data;
@@ -87,7 +104,19 @@ function renderAll(){renderClock();renderPlanning();renderProjects();renderLearn
 function editActivity(aid){const a=data.activities.find(x=>x.id===aid);if(!a)return;$('activityDialogTitle').textContent='Modifier l’activité';$('activityId').value=a.id;$('activityName').value=a.name;$('activityStart').value=a.start;$('activityEnd').value=a.end;$('activityDay').value=a.day;$('activityCategory').value=a.category;$('activityStatus').value=a.status;$('activityTimer').checked=a.timer;$('activityReminder').checked=a.reminder;$('deleteActivityBtn').hidden=false;openDialog($('activityDialog'))}
 $('activityForm').onsubmit=async e=>{e.preventDefault();const a={id:$('activityId').value||id(),name:$('activityName').value,start:$('activityStart').value,end:$('activityEnd').value,day:Number($('activityDay').value),category:$('activityCategory').value,status:$('activityStatus').value,timer:$('activityTimer').checked,reminder:$('activityReminder').checked};if(toMin(a.end)<=toMin(a.start)){toast('L’heure de fin doit être après le début.');return}const i=data.activities.findIndex(x=>x.id===a.id);if(i>=0)data.activities[i]=a;else data.activities.push(a);save();closeDialogs();renderAll();await syncNative(a);toast('Activité enregistrée')};
 $('deleteActivityBtn').onclick=()=>{data.activities=data.activities.filter(a=>a.id!==$('activityId').value);save();closeDialogs();renderAll()};
-function syncNative(a){if(!Capacitor.isNativePlatform()||!data.settings.reminders)return;const date=new Date();const diff=(a.day-date.getDay()+7)%7;date.setDate(date.getDate()+diff);const [h,m]=a.start.split(':').map(Number);date.setHours(h,m,0,0);if(date<=new Date())date.setDate(date.getDate()+7);if(a.reminder)Native.scheduleAlarm({id:a.id,title:a.name,at:date.getTime()-600000,body:'Ton activité commence dans 10 minutes.'}).catch(()=>{});if(data.settings.calendar)Native.addCalendarEvent({title:a.name,start:date.getTime(),end:date.getTime()+(toMin(a.end)-toMin(a.start))*60000,description:a.category}).catch(()=>{})}
+async function scheduleActivity(a){
+ const now=Date.now(),[h,m]=a.start.split(':').map(Number);
+ const d=new Date();d.setDate(d.getDate()+(a.day-d.getDay()+7)%7);d.setHours(h,m,0,0);
+ const st=d.getTime(),en=st+(toMin(a.end)-toMin(a.start))*60000;
+ const items=[[a.id,st-600000,a.name,'Ton activité commence dans 10 minutes.'],
+  [a.id+':s',st,'C’est l’heure : '+a.name,'As-tu commencé ? Lance ton chrono.'],
+  [a.id+':e',en,a.name+' : terminé ?','L’heure de fin est arrivée. Marque l’activité comme faite.']];
+ for(const [aid,at,title,body] of items){
+  const t=at<=now?at+7*86400000:at;
+  await Native.scheduleAlarm({id:aid,title,at:t,body});
+ }
+}
+async function syncNative(a){if(!Capacitor.isNativePlatform()||!data.settings.reminders)return;if(a.reminder){try{await scheduleActivity(a)}catch{}}if(data.settings.calendar){const date=new Date();date.setDate(date.getDate()+(a.day-date.getDay()+7)%7);const [h,m]=a.start.split(':').map(Number);date.setHours(h,m,0,0);if(date<=new Date())date.setDate(date.getDate()+7);Native.addCalendarEvent({title:a.name,start:date.getTime(),end:date.getTime()+(toMin(a.end)-toMin(a.start))*60000,description:a.category}).catch(()=>{})}}
 $('addActivityBtn').onclick=()=>{resetActivity();openDialog($('activityDialog'))};
 function resetActivity(){$('activityDialogTitle').textContent='Nouvelle activité';$('activityForm').reset();$('activityId').value='';$('activityDay').value=$('dayFilter').value;$('deleteActivityBtn').hidden=true}
 $('addProjectBtn').onclick=()=>{ $('projectForm').reset();$('projectId').value='';$('projectProgressValue').textContent='0 %';openDialog($('projectDialog'))};
@@ -110,5 +139,11 @@ $('plusFive').onclick=()=>{if(timer.activityId){timer.elapsed+=300;updateTimer()
 $('stopTimer').onclick=()=>finishTimer(false);
 function finishTimer(auto){if(!timer.activityId)return;const s=timer.elapsed+(timer.paused?0:Math.floor((Date.now()-timer.start)/1000));const a=data.activities.find(x=>x.id===timer.activityId);data.sessions.push({id:id(),activityId:timer.activityId,seconds:s,date:todayKey()});if(a&&auto)a.status='done';clearInterval(timer.interval);timer={activityId:null,start:null,elapsed:0,paused:false,interval:null};save();closeDialogs();renderAll();if(auto){if('vibrate'in navigator)navigator.vibrate([300,150,300]);toast('Activité terminée !')}else toast('Session enregistrée : '+Math.round(s/60)+' min')}
 function reminders(){if(!data.settings.reminders)return;const now=new Date();todayActivities().forEach(a=>{if(!a.reminder)return;const [h,m]=a.start.split(':').map(Number);const t=new Date();t.setHours(h,m,0,0);t.setMinutes(t.getMinutes()-10);if(now>=t&&now<t.getTime()+60000&&Notification.permission==='granted'){new Notification('Tempo · Dans 10 minutes',{body:a.name})}})}
-async function init(){if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});if('Notification'in window&&Notification.permission==='default'&&data.settings.reminders){/* permission demandée après action utilisateur */}renderAll();setInterval(()=>{renderClock();reminders()},1000);if(Capacitor.isNativePlatform()){try{await Native.requestPermissions()}catch{}}}
+async function scheduleAll(){
+ if(!data.settings.reminders)return;
+ for(const a of data.activities.filter(x=>x.reminder)){
+  try{await scheduleActivity(a)}catch{break}
+ }
+}
+async function init(){if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});if('Notification'in window&&Notification.permission==='default'&&data.settings.reminders){/* permission demandée après action utilisateur */}renderAll();setInterval(()=>{renderClock();reminders()},1000);if(Capacitor.isNativePlatform()){try{await Native.requestPermissions()}catch{}await scheduleAll()}}
 init();
