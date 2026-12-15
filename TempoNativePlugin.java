@@ -74,6 +74,19 @@ public class TempoNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void cancelAlarm(PluginCall call) {
+        String id = call.getString("id");
+        if (id == null) { call.reject("id manquant"); return; }
+        Context ctx = getContext();
+        AlarmManager manager = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        Intent intent = new Intent(ctx, AlarmReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, id.hashCode(), intent,
+            PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) { manager.cancel(pi); pi.cancel(); }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void addCalendarEvent(PluginCall call) {
         if (getPermissionState("calendar") != PermissionState.GRANTED) {
             call.reject("Permission calendrier non accordée."); return;
