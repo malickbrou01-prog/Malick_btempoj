@@ -164,3 +164,16 @@ async function scheduleAll(){
 }
 async function init(){if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});if('Notification'in window&&Notification.permission==='default'&&data.settings.reminders){/* permission demandée après action utilisateur */}renderAll();setInterval(()=>{renderClock();reminders()},1000);if(Capacitor.isNativePlatform()){try{await Native.requestPermissions()}catch{}await scheduleAll()}}
 init();
+/* ===== Thème clair/sombre + effets ludiques ===== */
+(()=>{
+ const KEY='tempoTheme',mq=matchMedia('(prefers-color-scheme: dark)'),names={light:'Clair',dark:'Sombre',auto:'Automatique'};
+ const get=()=>{try{return localStorage.getItem(KEY)||'light'}catch{return 'light'}};
+ function apply(m){const dark=m==='dark'||(m==='auto'&&mq.matches);document.documentElement.dataset.theme=dark?'dark':'light';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#0b1020':'#f3f7ff';const b=document.getElementById('themeBtn');if(b)b.textContent=m==='light'?'☀️':m==='dark'?'🌙':'🌗'}
+ apply(get());mq.onchange=()=>apply(get());
+ const ta=document.querySelector('.top-actions');
+ if(ta){const b=document.createElement('button');b.className='icon-btn';b.id='themeBtn';b.setAttribute('aria-label','Changer de thème');ta.insertBefore(b,$('settingsBtn'));apply(get());
+  b.onclick=()=>{const n={light:'dark',dark:'auto',auto:'light'}[get()];try{localStorage.setItem(KEY,n)}catch{}apply(n);b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');toast('Thème : '+names[n])}}
+ const fl=document.createElement('div');fl.className='floaties';fl.innerHTML=['⭐','✨','🎯','📚','🔥','⚡','💡','🏆'].map((e,i)=>`<span style="left:${8+i*12}%;animation-delay:${i*1.7}s;animation-duration:${12+i%3*4}s">${e}</span>`).join('');document.body.prepend(fl);
+ function burst(x,y,n,big){const em=big?['🎉','⭐','✨','🔥','💪','🏆']:['✨','⭐','💫'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];const a=Math.random()*6.28,d=40+Math.random()*(big?140:60);s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.nav-item,input[type=checkbox]');if(!b||b.id==='themeBtn')return;const big=/fait|termin|✓|valid/i.test(b.textContent||'')||(b.type==='checkbox'&&!b.checked);burst(e.clientX,e.clientY,big?18:4,big)});
+})();
