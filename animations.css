@@ -1,0 +1,43 @@
+/* TEMPO 2.0 — système d'animation (étape 1-3). Aucune logique métier ici. */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);--d-fast:.15s;--d-base:.28s;--d-slow:.5s;--glow:#60d6c2}
+html[data-motion=reduced]{--d-fast:.08s;--d-base:.12s;--d-slow:.2s}
+html[data-motion=off] *,html[data-motion=off] *:before,html[data-motion=off] *:after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;background:#050a18;display:grid;place-items:center;transition:opacity var(--d-slow) var(--ease-io)}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:min(70vw,300px);height:auto;overflow:visible}
+.sp-line{position:absolute;left:0;top:50%;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--glow),transparent);transform:translateX(-100%);opacity:.9;animation:sp-sweep .55s .35s var(--ease-io) forwards}
+.sp-ring{fill:none;stroke:var(--glow);stroke-width:4;stroke-linecap:round;stroke-dasharray:283;stroke-dashoffset:283;filter:drop-shadow(0 0 6px var(--glow));animation:sp-draw .8s .7s var(--ease-out) forwards}
+.sp-t{fill:none;stroke:#9ba9ff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:sp-draw-t .6s .9s var(--ease-out) forwards}
+.sp-slogan{position:absolute;bottom:22%;width:100%;text-align:center;color:#b9c5d9;font:500 13px 'DM Sans',sans-serif;letter-spacing:.5px;opacity:0;animation:sp-fade .5s 1.4s ease forwards;padding:0 24px}
+.sp-dot{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--glow);opacity:0;animation:sp-dot 1.6s ease-in-out forwards}
+@keyframes sp-sweep{to{transform:translateX(100%)}}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-draw-t{to{stroke-dashoffset:0}}
+@keyframes sp-fade{to{opacity:1}}
+@keyframes sp-dot{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-18px)}}
+
+/* Navigation */
+.bottom-nav{position:fixed}
+.nav-glow{position:absolute;top:0;left:0;height:2px;width:40px;border-radius:2px;background:var(--glow);box-shadow:0 0 12px var(--glow);transition:transform var(--d-base) var(--ease-out),width var(--d-base) var(--ease-out);pointer-events:none}
+.nav-item span{transition:transform var(--d-base) var(--ease-out)}
+.nav-item.active span{transform:translateY(-3px) scale(1.18)}
+.view.active{animation:view-in var(--d-base) var(--ease-out) both}
+@keyframes view-in{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
+.stagger>*{animation:view-in var(--d-slow) var(--ease-out) both;animation-delay:calc(var(--i,0)*45ms)}
+
+/* Micro-interactions */
+.primary-btn,.secondary-btn,.mini-btn,.icon-btn,.nav-item{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform var(--d-fast) var(--ease-out)}
+.primary-btn:active,.secondary-btn:active,.mini-btn:active,.icon-btn:active{transform:scale(.96)}
+.ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffffff55,transparent 70%);transform:scale(0);animation:rip .55s var(--ease-out) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+dialog.modal[open]{animation:modal-in var(--d-base) var(--ease-out)}
+dialog.modal[open]::backdrop{animation:fade var(--d-base) ease}
+@keyframes modal-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+.progress i{transition:width var(--d-slow) var(--ease-out)!important}
+.chart-bar{transition:height var(--d-slow) var(--ease-out)}
+html.theme-fade body,html.theme-fade .panel,html.theme-fade .timeline-item,html.theme-fade .data-card{transition:background-color var(--d-slow) ease,color var(--d-slow) ease,border-color var(--d-slow) ease}
+html.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){html:not([data-motion=full]) *{animation-duration:.001s!important;transition-duration:.001s!important}}
