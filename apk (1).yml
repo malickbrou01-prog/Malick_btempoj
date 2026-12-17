@@ -21,9 +21,7 @@ jobs:
       - name: Ranger les fichiers
         run: |
           mkdir -p src public
-          if [ -f main.js ]; then cp main.js src/main.js; fi
-          for f in animations.js animations.css; do if [ -f "$f" ]; then cp "$f" "src/$f"; fi; done
-          for f in animations.js animations.css; do if [ -f "$f" ]; then cp "$f" "src/$f"; fi; done
+          if [ -f main.js ]; then cp main.js src/main.js; f
           [ -f src/style.css ] || echo "/* styles dans public/style.css */" > src/style.css
           for f in style.css icon.svg manifest.webmanifest sw.js; do
             if [ -f "$f" ]; then mv "$f" "public/$f"; fi
