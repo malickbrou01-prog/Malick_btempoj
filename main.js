@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import './style.css';
-import { initAnimations, transition, countUp, stagger } from './animations.js';
+import { initAnimations, transition, countUp, stagger } from '../animations.js'
 
 const Native = registerPlugin('TempoNative');
 const $ = id => document.getElementById(id);
