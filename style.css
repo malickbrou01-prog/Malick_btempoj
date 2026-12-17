@@ -48,15 +48,12 @@ body::after{width:55vmax;height:55vmax;right:-18vmax;bottom:-16vmax;background:r
 @keyframes bob{50%{transform:translateY(-4px) rotate(-6deg)}}
 .view.active{animation:rise .55s var(--spring) both}
 @keyframes rise{from{opacity:0;transform:translateY(28px) scale(.96)}}
-.timeline-item,.data-card,.stat,.hero{animation:popin .6s var(--spring) both}
-.timeline-item:nth-child(2){animation-delay:.06s}.timeline-item:nth-child(3){animation-delay:.12s}.timeline-item:nth-child(4){animation-delay:.18s}.timeline-item:nth-child(5){animation-delay:.24s}.timeline-item:nth-child(n+6){animation-delay:.3s}
 @keyframes popin{from{opacity:0;transform:scale(.85) translateY(20px)}}
 .timeline-item,.data-card{transition:transform .25s var(--spring)}
-.timeline-item:active,.data-card:active{transform:scale(.96) rotate(-.6deg)}
 button{transition:transform .2s var(--spring)}button:active{transform:scale(.88) rotate(-2deg)}
 .primary-btn{animation:wiggle 5s ease-in-out infinite}
 @keyframes wiggle{0%,88%,100%{transform:none}91%{transform:rotate(-4deg) scale(1.06)}94%{transform:rotate(4deg) scale(1.06)}97%{transform:rotate(-2deg)}}
-.hero{animation:popin .6s var(--spring) both,shimmer 12s ease infinite}
+.hero{animation:shimmer 12s ease infinite}
 @keyframes shimmer{50%{background-position:100% 50%}}
 .live-dot:before{animation:pulse 1.5s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #1fd1b799}100%{box-shadow:0 0 0 10px #1fd1b700}}
@@ -64,8 +61,6 @@ button{transition:transform .2s var(--spring)}button:active{transform:scale(.88)
 @keyframes bounce{30%{transform:translateY(-10px) scale(1.25)}}
 .progress i{background-size:200% 100%;animation:stripe 2.5s linear infinite}
 @keyframes stripe{to{background-position:-200% 0}}
-.chart-bar{transform-origin:bottom;animation:grow .9s var(--spring) both}
-@keyframes grow{from{transform:scaleY(0)}}
 .modal{animation:pop .35s var(--spring)}
 @keyframes pop{from{opacity:0;transform:scale(.8) rotate(-2deg)}}
 .toast.show{animation:jelly .5s var(--spring)}
@@ -75,3 +70,235 @@ button{transition:transform .2s var(--spring)}button:active{transform:scale(.88)
 .fx{position:fixed;z-index:99;pointer-events:none;font-size:18px;transform:translate(-50%,-50%);animation:fx .9s ease-out forwards}
 @keyframes fx{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(360deg) scale(.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.floaties{display:none}}
+
+/* ===== Thème Futuriste ===== */
+:root[data-theme=futur]{color-scheme:dark;--bg:#05070f;--panel:#0b1226cc;--panel2:#0f1a36;--line:#1d3a6b;--text:#e6f4ff;--muted:#7fa3c9;--accent:#00e5ff;--accent2:#ff2bd6;--orange:#ffb300;--red:#ff3b6b;--b1:#00e5ff55;--b2:#ff2bd655}
+:root[data-theme=futur] body{background:linear-gradient(#00e5ff12 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,#00e5ff12 1px,transparent 1px) 0 0/38px 38px,radial-gradient(circle at 50% 0,#0b1b3f,#05070f 70%) fixed;color:var(--text)}
+:root[data-theme=futur] .panel{background:#0b1226cc;backdrop-filter:blur(12px);border:1px solid #00e5ff55;box-shadow:0 0 22px #00e5ff26,inset 0 0 18px #00e5ff10}
+:root[data-theme=futur] .hero{background:linear-gradient(115deg,#071a3a,#1a0b3a 70%,#06232e);background-size:200% 200%;border:1px solid #ff2bd666;box-shadow:0 0 26px #ff2bd633}
+:root[data-theme=futur] .clock{background:linear-gradient(100deg,#00e5ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #00e5ff99)}
+:root[data-theme=futur] .clock span{-webkit-text-fill-color:#ff2bd6}
+:root[data-theme=futur] .timeline-item,:root[data-theme=futur] .data-card{background:#0b1226e6;border:1px solid #1d3a6b;border-left:3px solid #00e5ff;box-shadow:0 0 14px #00e5ff1f}
+:root[data-theme=futur] .timeline-time{color:#00e5ff;text-shadow:0 0 8px #00e5ff88}
+:root[data-theme=futur] .primary-btn{background:linear-gradient(110deg,#00e5ff,#ff2bd6);color:#03101c;font-weight:800;box-shadow:0 0 20px #00e5ff77}
+:root[data-theme=futur] .mini-btn,:root[data-theme=futur] .secondary-btn,:root[data-theme=futur] .icon-btn{background:#0f1a36;color:#00e5ff;border:1px solid #00e5ff66;box-shadow:0 0 10px #00e5ff33}
+:root[data-theme=futur] .bottom-nav{background:#060b1ae8;border-top:1px solid #00e5ff66;box-shadow:0 -4px 22px #00e5ff22}
+:root[data-theme=futur] .nav-item.active{color:#00e5ff;text-shadow:0 0 10px #00e5ff}
+:root[data-theme=futur] .progress{background:#12244a}
+:root[data-theme=futur] .modal{background:#08102a;border:1px solid #00e5ff88;box-shadow:0 0 40px #00e5ff44}
+:root[data-theme=futur] .brand-mark{box-shadow:0 0 18px #00e5ff99}
+:root[data-theme=futur] .floaties:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#00e5ffaa,transparent);animation:scan 6s linear infinite}
+@keyframes scan{to{transform:translateY(100vh)}}
+
+
+/* =========================================================
+   TEMPO 2.0 — FUTURISTIC EXPERIENCE LAYER
+   Keeps the existing HTML structure and all current modules.
+   ========================================================= */
+
+:root[data-theme=futur] {
+  --bg:#050814;
+  --panel:#0b1428;
+  --panel2:#101f3d;
+  --line:rgba(61,203,255,.22);
+  --text:#eaf7ff;
+  --muted:#8da8c8;
+  --accent:#38dfff;
+  --accent2:#c65cff;
+  --orange:#ffc66e;
+  --red:#ff648c;
+  --glow-cyan:rgba(56,223,255,.24);
+  --glow-pink:rgba(198,92,255,.2);
+}
+
+:root[data-theme=futur] body {
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(0,185,255,.16),transparent 34%),
+    radial-gradient(ellipse at 90% 82%,rgba(174,45,255,.13),transparent 36%),
+    linear-gradient(rgba(55,190,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(55,190,255,.045) 1px,transparent 1px),
+    #050814;
+  background-size:auto,auto,34px 34px,34px 34px,auto;
+  background-attachment:fixed;
+}
+
+:root[data-theme=futur] .app-shell {max-width:1180px}
+:root[data-theme=futur] .topbar {
+  border-bottom-color:rgba(56,223,255,.18);
+  position:relative;
+}
+:root[data-theme=futur] .topbar:after {
+  content:"";
+  position:absolute;
+  left:0;bottom:-1px;width:28%;height:1px;
+  background:linear-gradient(90deg,#38dfff,transparent);
+  box-shadow:0 0 12px #38dfff;
+}
+:root[data-theme=futur] .brand-mark {
+  border:1px solid rgba(255,255,255,.35);
+  background:linear-gradient(135deg,#38dfff,#a34cff 75%);
+  color:#061020;
+  box-shadow:0 0 22px rgba(56,223,255,.38),inset 0 0 12px #fff5;
+}
+:root[data-theme=futur] .brand b {letter-spacing:4px}
+:root[data-theme=futur] .brand small {letter-spacing:.5px}
+:root[data-theme=futur] .panel,
+:root[data-theme=futur] .data-card {
+  background:linear-gradient(145deg,rgba(13,27,53,.94),rgba(7,15,32,.96));
+  border:1px solid rgba(56,223,255,.2);
+  box-shadow:0 12px 34px rgba(0,0,0,.24),0 0 22px rgba(56,223,255,.055),inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter:blur(16px);
+}
+:root[data-theme=futur] .hero {
+  min-height:270px;
+  border-color:rgba(198,92,255,.38);
+  background:
+    radial-gradient(circle at 85% 22%,rgba(198,92,255,.2),transparent 28%),
+    radial-gradient(circle at 10% 100%,rgba(56,223,255,.15),transparent 34%),
+    linear-gradient(120deg,#0b1d3d 0%,#11112f 55%,#071d2c 100%);
+  box-shadow:0 18px 48px rgba(0,0,0,.28),0 0 32px rgba(198,92,255,.12),inset 0 0 34px rgba(56,223,255,.045);
+}
+:root[data-theme=futur] .hero:before {
+  content:"";
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 20%,rgba(56,223,255,.055) 48%,transparent 72%);
+  transform:translateX(-100%);
+  animation:tempo-scan 9s ease-in-out infinite;
+}
+@keyframes tempo-scan {55%,100%{transform:translateX(100%)}}
+:root[data-theme=futur] .hero:after {
+  width:290px;height:290px;right:-90px;top:-145px;
+  border:1px solid rgba(56,223,255,.22);
+  box-shadow:0 0 0 22px rgba(56,223,255,.035),0 0 0 48px rgba(198,92,255,.035),0 0 45px rgba(56,223,255,.12);
+}
+:root[data-theme=futur] .eyebrow {color:#8abbdc}
+:root[data-theme=futur] .live-dot {color:#64ffe0}
+:root[data-theme=futur] .clock {
+  letter-spacing:-5px;
+  text-shadow:0 0 28px rgba(56,223,255,.22);
+  filter:drop-shadow(0 0 12px rgba(56,223,255,.2));
+}
+:root[data-theme=futur] .current-activity {color:#d2e8ff}
+:root[data-theme=futur] .countdown {
+  color:#68ffe1;
+  text-shadow:0 0 14px rgba(104,255,225,.34);
+}
+:root[data-theme=futur] .stat {
+  overflow:hidden;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+:root[data-theme=futur] .stat:after {
+  content:"";
+  position:absolute;right:-35px;bottom:-55px;width:125px;height:125px;
+  border:1px solid rgba(56,223,255,.12);border-radius:50%;
+  box-shadow:0 0 0 15px rgba(56,223,255,.025),0 0 0 30px rgba(198,92,255,.02);
+  pointer-events:none;
+}
+:root[data-theme=futur] .stat strong {text-shadow:0 0 20px rgba(56,223,255,.15)}
+:root[data-theme=futur] .progress {
+  height:7px;border:1px solid rgba(56,223,255,.14);
+  background:#0a1c37;border-radius:20px;
+}
+:root[data-theme=futur] .progress i {
+  background:linear-gradient(90deg,#38dfff,#9b6cff,#e45cff);
+  box-shadow:0 0 12px rgba(56,223,255,.55);
+}
+:root[data-theme=futur] .section-heading {margin-top:34px}
+:root[data-theme=futur] .section-heading h2,
+:root[data-theme=futur] .page-heading h1 {
+  letter-spacing:-.7px;
+  text-shadow:0 0 18px rgba(56,223,255,.1);
+}
+:root[data-theme=futur] .timeline-item {
+  background:linear-gradient(110deg,rgba(11,25,49,.96),rgba(9,17,36,.96));
+  border:1px solid rgba(56,223,255,.16);
+  border-left:2px solid #38dfff;
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+:root[data-theme=futur] .timeline-item:active,
+:root[data-theme=futur] .data-card:active {transform:scale(.985)}
+:root[data-theme=futur] .timeline-time {color:#64dfff}
+:root[data-theme=futur] .data-card {
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+:root[data-theme=futur] .data-card:hover,
+:root[data-theme=futur] .timeline-item:hover {
+  transform:translateY(-3px);
+  border-color:rgba(56,223,255,.42);
+  box-shadow:0 14px 32px rgba(0,0,0,.23),0 0 20px rgba(56,223,255,.1);
+}
+:root[data-theme=futur] .primary-btn {
+  color:#04101c;
+  background:linear-gradient(105deg,#38dfff 0%,#8d8aff 52%,#e45cff 100%);
+  box-shadow:0 6px 22px rgba(56,223,255,.2),inset 0 1px rgba(255,255,255,.45);
+  animation:none;
+}
+:root[data-theme=futur] .primary-btn:hover {filter:brightness(1.12);box-shadow:0 8px 28px rgba(56,223,255,.3)}
+:root[data-theme=futur] .secondary-btn,
+:root[data-theme=futur] .mini-btn,
+:root[data-theme=futur] .icon-btn {
+  color:#bdeeff;
+  background:rgba(12,29,57,.88);
+  border:1px solid rgba(56,223,255,.24);
+}
+:root[data-theme=futur] .danger-btn {
+  color:#ffd5e0;background:rgba(104,24,57,.42);
+  border:1px solid rgba(255,100,140,.34);
+}
+:root[data-theme=futur] .bottom-nav {
+  background:rgba(5,10,24,.88);
+  border-top:1px solid rgba(56,223,255,.2);
+  box-shadow:0 -10px 35px rgba(0,0,0,.28),0 -2px 20px rgba(56,223,255,.06);
+  backdrop-filter:blur(22px) saturate(150%);
+}
+:root[data-theme=futur] .nav-item {
+  position:relative;min-width:62px;padding:5px 9px;border-radius:14px;
+  transition:color .2s ease,background .2s ease,transform .2s ease;
+}
+:root[data-theme=futur] .nav-item.active {
+  color:#65eaff;
+  background:linear-gradient(180deg,rgba(56,223,255,.13),rgba(56,223,255,.025));
+  text-shadow:0 0 12px rgba(56,223,255,.5);
+}
+:root[data-theme=futur] .nav-item.active:before {
+  content:"";position:absolute;top:-10px;left:25%;right:25%;height:2px;
+  background:#38dfff;box-shadow:0 0 12px #38dfff;border-radius:4px;
+}
+:root[data-theme=futur] .nav-item.active span {animation:none}
+:root[data-theme=futur] .modal {
+  background:linear-gradient(145deg,#0c1932,#070e20);
+  border:1px solid rgba(56,223,255,.32);
+  box-shadow:0 25px 90px #000c,0 0 35px rgba(56,223,255,.12);
+}
+:root[data-theme=futur] .modal input:not([type=checkbox]):not([type=range]),
+:root[data-theme=futur] .modal select,
+:root[data-theme=futur] .toolbar select {
+  color:var(--text);background:#08152b;border:1px solid rgba(56,223,255,.22);
+}
+:root[data-theme=futur] input:focus,
+:root[data-theme=futur] select:focus {
+  outline:2px solid rgba(56,223,255,.3);outline-offset:1px;
+}
+:root[data-theme=futur] .toast {
+  color:#04131d;background:linear-gradient(100deg,#68ffe1,#8feaff);
+  box-shadow:0 8px 28px rgba(56,223,255,.25);
+}
+:root[data-theme=futur] .floaties span {opacity:.12}
+:root[data-theme=futur] .fx {filter:drop-shadow(0 0 8px rgba(56,223,255,.6))}
+
+/* Accessibilité et confort : les animations s'effacent si l'appareil le demande. */
+@media (hover:hover) and (pointer:fine) {
+  .icon-btn:hover,.mini-btn:hover,.secondary-btn:hover {transform:translateY(-2px)}
+}
+@media (max-width:650px) {
+  :root[data-theme=futur] .hero {min-height:245px}
+  :root[data-theme=futur] .clock {font-size:clamp(58px,15vw,88px);letter-spacing:-4px}
+  :root[data-theme=futur] .panel {border-radius:19px}
+  :root[data-theme=futur] .nav-item {min-width:0;padding:5px 4px}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme=futur] .hero:before {animation:none}
+  .stat,.data-card,.timeline-item,.nav-item,.primary-btn {transition:none!important}
+}
+

@@ -4,7 +4,7 @@ import './style.css';
 const Native = registerPlugin('TempoNative');
 const $ = id => document.getElementById(id);
 const days = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
-const todayKey = () => new Date().toISOString().slice(0,10);
+const todayKey = () => dk(new Date());
 const P=x=>x.split(';').map(y=>{const [t,n]=y.split('|'),[a,b]=t.split('-').map(z=>z.includes(':')?z:z+':00');return[a,b,n]});
 const catOf=n=>/Anglais/.test(n)?'Anglais':/Informatique/.test(n)?'Informatique':/Sport/.test(n)?'Sport':/Finance|Agronomie|Éloquence/.test(n)?'Formation':/^Cours( \(|$)|Révision/.test(n)?'Cours & révisions':/Prière|Messe|FRAT|Yaoré|Cours que/.test(n)?'Personnel':'Repos';
 const HEAD='04:30-05|Réveil;05-06|Prière du matin;06-06:30|Toilette;06:30-07:10|Messe;';
@@ -72,7 +72,7 @@ function renderTodayTimeline(){
  $('todayHabits').innerHTML=data.habits.map(h=>`<div class="habit-row"><label><input type="checkbox" data-habit="${h.id}" ${h.checks[todayKey()]?'checked':''}>${esc(h.name)}</label><span class="streak">🔥 ${streak(h)} j</span></div>`).join('');
  document.querySelectorAll('[data-habit]').forEach(c=>c.onchange=()=>{const h=data.habits.find(x=>x.id===c.dataset.habit);h.checks[todayKey()]=c.checked;save();renderAll()});
 }
-function streak(h){let n=0,d=new Date();while(true){let k=d.toISOString().slice(0,10);if(!h.checks[k])break;n++;d.setDate(d.getDate()-1)}return n}
+function streak(h){let n=0,d=new Date();while(true){let k=dk(d);if(!h.checks[k])break;n++;d.setDate(d.getDate()-1)}return n}
 function renderPlanning(){
  $('planningList').innerHTML=data.activities.filter(a=>a.day===Number($('dayFilter').value)&&match(a,nextDate(Number($('dayFilter').value)))).sort((a,b)=>a.start.localeCompare(b.start)).map(a=>`<div class="timeline-item"><div class="timeline-time">${a.start}<small>${a.end}</small></div><div class="timeline-info"><b>${esc(a.name)}</b><small>${esc(a.category)} · ${a.status}</small></div><div class="item-actions"><button class="mini-btn" data-edit="${a.id}">Modifier</button></div></div>`).join('')||'<div class="panel"><p style="color:var(--muted)">Aucune activité pour ce jour.</p></div>';
  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editActivity(b.dataset.edit));
@@ -99,7 +99,7 @@ function renderBilan(){
  const sc=score();$('todayScore').innerHTML=sc+'<span>/100</span>';$('scoreBar').style.width=sc+'%';$('bilanScore').textContent=sc+'/100';$('bilanScoreBar').style.width=sc+'%';
  const worked=data.sessions.filter(s=>s.date===todayKey()).reduce((s,x)=>s+x.seconds,0);$('workTime').innerHTML=Math.round(worked/60)+'<span> min</span>';
  $('scoreExplanation').textContent='Ponctualité, temps de travail réel, habitudes et progression des projets contribuent à ce score.';
- const hist=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.toISOString().slice(0,10);hist.push({k,score:data.scores[k]??(k===todayKey()?sc:0)})}
+ const hist=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=dk(d);hist.push({k,score:data.scores[k]??(k===todayKey()?sc:0)})}
  $('scoreChart').innerHTML=hist.map(x=>`<div class="chart-col"><b>${x.score}</b><div class="chart-bar" style="height:${Math.max(3,x.score)}%"></div><small>${new Date(x.k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'})}</small></div>`).join('');
  $('habitManager').innerHTML=data.habits.map(h=>`<div class="habit-row" style="padding:9px 0"><span>${esc(h.name)} · 🔥 ${streak(h)} j</span><button class="mini-btn" data-habit-delete="${h.id}">Retirer</button></div>`).join('');
  document.querySelectorAll('[data-habit-delete]').forEach(b=>b.onclick=()=>{data.habits=data.habits.filter(h=>h.id!==b.dataset.habitDelete);save();renderAll()});
@@ -166,13 +166,13 @@ async function init(){if('serviceWorker'in navigator)navigator.serviceWorker.reg
 init();
 /* ===== Thème clair/sombre + effets ludiques ===== */
 (()=>{
- const KEY='tempoTheme',mq=matchMedia('(prefers-color-scheme: dark)'),names={light:'Clair',dark:'Sombre',auto:'Automatique'};
- const get=()=>{try{return localStorage.getItem(KEY)||'light'}catch{return 'light'}};
- function apply(m){const dark=m==='dark'||(m==='auto'&&mq.matches);document.documentElement.dataset.theme=dark?'dark':'light';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?'#0b1020':'#f3f7ff';const b=document.getElementById('themeBtn');if(b)b.textContent=m==='light'?'☀️':m==='dark'?'🌙':'🌗'}
+ const KEY='tempoTheme',mq=matchMedia('(prefers-color-scheme: dark)'),names={light:'Clair',dark:'Sombre',futur:'Futuriste',auto:'Automatique'};
+ const get=()=>{try{return localStorage.getItem(KEY)||'futur'}catch{return 'light'}};
+ function apply(m){const dark=m==='dark'||(m==='auto'&&mq.matches);document.documentElement.dataset.theme=m==='futur'?'futur':dark?'dark':'light';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=m==='futur'?'#05070f':dark?'#0b1020':'#f3f7ff';const b=document.getElementById('themeBtn');if(b)b.textContent={light:'☀️',dark:'🌙',futur:'🚀',auto:'🌗'}[m]}
  apply(get());mq.onchange=()=>apply(get());
  const ta=document.querySelector('.top-actions');
  if(ta){const b=document.createElement('button');b.className='icon-btn';b.id='themeBtn';b.setAttribute('aria-label','Changer de thème');ta.insertBefore(b,$('settingsBtn'));apply(get());
-  b.onclick=()=>{const n={light:'dark',dark:'auto',auto:'light'}[get()];try{localStorage.setItem(KEY,n)}catch{}apply(n);b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');toast('Thème : '+names[n])}}
+  b.onclick=()=>{const n={light:'dark',dark:'futur',futur:'auto',auto:'light'}[get()];try{localStorage.setItem(KEY,n)}catch{}apply(n);b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');toast('Thème : '+names[n])}}
  const fl=document.createElement('div');fl.className='floaties';fl.innerHTML=['⭐','✨','🎯','📚','🔥','⚡','💡','🏆'].map((e,i)=>`<span style="left:${8+i*12}%;animation-delay:${i*1.7}s;animation-duration:${12+i%3*4}s">${e}</span>`).join('');document.body.prepend(fl);
  function burst(x,y,n,big){const em=big?['🎉','⭐','✨','🔥','💪','🏆']:['✨','⭐','💫'];for(let i=0;i<n;i++){const s=document.createElement('span');s.className='fx';s.textContent=em[i%em.length];const a=Math.random()*6.28,d=40+Math.random()*(big?140:60);s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
  document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.nav-item,input[type=checkbox]');if(!b||b.id==='themeBtn')return;const big=/fait|termin|✓|valid/i.test(b.textContent||'')||(b.type==='checkbox'&&!b.checked);burst(e.clientX,e.clientY,big?18:4,big)});
