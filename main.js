@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import './style.css';
+import { initAnimations, transition, countUp, stagger } from './animations.js';
 
 const Native = registerPlugin('TempoNative');
 const $ = id => document.getElementById(id);
@@ -147,7 +148,7 @@ $('settingsForm').onsubmit=e=>{e.preventDefault();const w=[$('weightTime'),$('we
 $('nativePermissionsBtn').onclick=async()=>{if(!Capacitor.isNativePlatform()){toast('Installe la version Android pour les permissions système.');return}try{const r=await Native.requestPermissions();toast(r.message||'Permissions vérifiées')}catch(e){toast('Vérifie les autorisations dans les paramètres Android.')}};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showView(b.dataset.go));
-function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll();window.scrollTo(0,0)}
+function showView(v){transition(()=>{document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.view===v));renderAll();window.scrollTo(0,0);stagger(document.querySelector('.view.active .cards-list, .view.active .timeline'))})}
 function startTimer(aid,auto=false){const a=data.activities.find(x=>x.id===aid);if(!a)return;if(timer.interval)clearInterval(timer.interval);timer={activityId:aid,start:Date.now(),elapsed:0,paused:false,interval:null};a.status='doing';$('timerTitle').textContent=a.name;openDialog($('timerDialog'));updateTimer();timer.interval=setInterval(updateTimer,1000);if(!auto)toast('Chronomètre démarré')}
 function updateTimer(){if(!timer.activityId)return;const s=timer.elapsed+(timer.paused?0:Math.floor((Date.now()-timer.start)/1000));$('timerDisplay').textContent=fmtDuration(s);if(timer.activityId){const a=data.activities.find(x=>x.id===timer.activityId);if(a&&Date.now()>=new Date().setHours(...a.end.split(':').map(Number),0,0)){if(!timer.paused)finishTimer(true)}}}
 $('pauseTimer').onclick=()=>{if(!timer.activityId||timer.paused)return;timer.elapsed+=Math.floor((Date.now()-timer.start)/1000);timer.paused=true;clearInterval(timer.interval);toast('Chronomètre en pause')};
@@ -162,7 +163,7 @@ async function scheduleAll(){
   try{await scheduleActivity(a)}catch{break}
  }
 }
-async function init(){if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});if('Notification'in window&&Notification.permission==='default'&&data.settings.reminders){/* permission demandée après action utilisateur */}renderAll();setInterval(()=>{renderClock();reminders()},1000);if(Capacitor.isNativePlatform()){try{await Native.requestPermissions()}catch{}await scheduleAll()}}
+async function init(){initAnimations();if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});if('Notification'in window&&Notification.permission==='default'&&data.settings.reminders){/* permission demandée après action utilisateur */}renderAll();setInterval(()=>{renderClock();reminders()},1000);if(Capacitor.isNativePlatform()){try{await Native.requestPermissions()}catch{}await scheduleAll()}}
 init();
 /* ===== Thème clair/sombre + effets ludiques ===== */
 (()=>{
